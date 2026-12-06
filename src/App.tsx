@@ -703,6 +703,36 @@ export default function App() {
   const transitionRef = useRef<HTMLElement>(null);
   const projectTrackRef = useRef<HTMLDivElement>(null);
   const [activeProject, setActiveProject] = useState(0);
+  const projectDrag = useRef<{ pointer: number; x: number; scroll: number; moved: boolean } | null>(null);
+
+  const updateProjectPerspective = (track: HTMLDivElement) => {
+    const center = track.scrollLeft + track.clientWidth / 2;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>(".project-slide"));
+    let nearest = 0;
+    let minDistance = Infinity;
+    slides.forEach((slide, index) => {
+      const distance = slide.offsetLeft + slide.offsetWidth / 2 - center;
+      const turn = Math.max(-1, Math.min(1, distance / slide.offsetWidth));
+      slide.style.setProperty("--card-turn", String(turn));
+      slide.style.setProperty("--card-distance", String(Math.abs(turn)));
+      if (Math.abs(distance) < minDistance) {
+        nearest = index;
+        minDistance = Math.abs(distance);
+      }
+    });
+    setActiveProject(nearest);
+    return nearest;
+  };
+
+  useEffect(() => {
+    const track = projectTrackRef.current;
+    if (!track) return;
+    const update = () => updateProjectPerspective(track);
+    const observer = new ResizeObserver(update);
+    observer.observe(track);
+    update();
+    return () => observer.disconnect();
+  }, []);
 
   const goToProject = (index: number) => {
     const track = projectTrackRef.current;
@@ -866,14 +896,35 @@ export default function App() {
           role="group"
           aria-label="Carrusel de proyectos"
           tabIndex={0}
-          onScroll={({ currentTarget: track }) => {
-            const frame = track.getBoundingClientRect();
-            const center = frame.left + frame.width / 2;
-            const index = Array.from(track.children).findIndex((card) => {
-              const box = card.getBoundingClientRect();
-              return center >= box.left && center <= box.right;
-            });
-            if (index >= 0) setActiveProject(index);
+          onScroll={({ currentTarget }) => updateProjectPerspective(currentTarget)}
+          onPointerDown={(event) => {
+            if (event.pointerType !== "mouse" || event.button !== 0 ||
+                (event.target as Element).closest("a, button")) return;
+            projectDrag.current = { pointer: event.pointerId, x: event.clientX, scroll: event.currentTarget.scrollLeft, moved: false };
+          }}
+          onPointerMove={(event) => {
+            const drag = projectDrag.current;
+            if (!drag || drag.pointer !== event.pointerId || event.buttons !== 1) return;
+            const distance = event.clientX - drag.x;
+            if (!drag.moved && Math.abs(distance) < 6) return;
+            const track = event.currentTarget;
+            if (!drag.moved) {
+              drag.moved = true;
+              track.setPointerCapture(event.pointerId);
+              track.dataset.dragging = "true";
+            }
+            track.scrollLeft = drag.scroll - distance;
+          }}
+          onPointerUp={({ currentTarget: track }) => {
+            const drag = projectDrag.current;
+            projectDrag.current = null;
+            if (!drag?.moved) return;
+            delete track.dataset.dragging;
+            goToProject(updateProjectPerspective(track));
+          }}
+          onLostPointerCapture={({ currentTarget: track }) => {
+            projectDrag.current = null;
+            delete track.dataset.dragging;
           }}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
