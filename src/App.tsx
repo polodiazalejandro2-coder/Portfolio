@@ -652,9 +652,20 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<(typeof projects)[number]>(projects[0]);
   const pageRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const contactTitleRef = useRef<HTMLHeadingElement>(null);
   const projectSlots = [...projects, ...projects];
   const { stageRef, ringRef, frontSlot, advance } = useProjectRing(projectSlots.length);
   const activeProject = frontSlot % projects.length;
+
+  useEffect(() => {
+    const title = contactTitleRef.current;
+    if (!title) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      title.toggleAttribute("data-in-view", entry.isIntersecting && entry.intersectionRatio >= .6);
+    }, { threshold: .6 });
+    observer.observe(title);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const sections = [...navItems.map(([, id]) => id), "contacto"]
@@ -837,7 +848,9 @@ export default function App() {
 
       <footer id="contacto" tabIndex={-1} aria-labelledby="contact-title">
         <div className="footer-orb" />
-        <h2 id="contact-title">Hablemos</h2>
+        <h2 id="contact-title" ref={contactTitleRef}>
+          Hablemos<span className="contact-glitch" data-text="Hablemos" aria-hidden="true" />
+        </h2>
         <address className="footer-contact">
           <a className="footer-mail" href={`mailto:${contactEmail}`}>{contactEmail}</a>
           <a className="footer-mail" href={`tel:${contactPhone}`}>+34 623 408 941</a>

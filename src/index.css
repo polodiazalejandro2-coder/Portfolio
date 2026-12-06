@@ -353,7 +353,7 @@ h1 span, h2 span { color: #596070; }
 
 footer { position: relative; min-height: 94vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 110px 7vw 40px; overflow: hidden; background: var(--ink); border-top: 1px solid var(--line); }
 footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing: -.075em; font-weight: 500; margin-bottom: 65px; }
-.footer-orb { position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, #1a191e, #111014 38%, transparent 67%); top: 16%; pointer-events: none; }
+.footer-orb { position: absolute; z-index: -1; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, #1a191e, #111014 38%, transparent 67%); top: 16%; pointer-events: none; }
 .footer-mail { position: relative; display: flex; align-items: center; gap: 22px; font-size: clamp(18px, 2vw, 27px); padding-bottom: 9px; border-bottom: 1px solid #686d6b; }
 .footer-bottom { position: absolute; bottom: 35px; left: 7vw; right: 7vw; display: flex; align-items: center; justify-content: space-between; color: #5e6361; font: 9px "DM Mono", monospace; text-transform: uppercase; }
 .footer-bottom button { color: #757a78; background: none; text-transform: uppercase; font-size: 9px; }
@@ -767,12 +767,31 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
 .collectible-card .project-footer :is(a, button) { min-height: 44px; }
 .collectible-card .project-footer .card-primary { padding-inline: 11px; color: var(--rim); background: #1d1b1e; border: 1px solid var(--panel-edge); }
 .collectible-card .project-footer .card-primary:hover { color: #fff1dc; background: #2b272a; }
-#contacto { min-height: min(660px, 85svh); padding-block: 72px; }
-#contacto h2 { font-size: clamp(54px, 8.5vw, 112px); line-height: 1; margin-bottom: 28px; }
+#contacto { isolation: isolate; min-height: min(660px, 85svh); padding-block: 72px; }
+#contact-title { position: relative; font-size: clamp(54px, 8.5vw, 112px); line-height: 1; margin-bottom: 28px; }
+.contact-glitch { position: absolute; inset: 0; pointer-events: none; }
+.contact-glitch::before, .contact-glitch::after {
+  content: attr(data-text); position: absolute; inset: 0; opacity: 0;
+  color: var(--accent);
+}
+.contact-glitch::after { color: #b7aca4; }
+@media (prefers-reduced-motion: no-preference) {
+  #contact-title[data-in-view] .contact-glitch::before { animation: contact-signal .58s steps(1, end) .12s; }
+  #contact-title[data-in-view] .contact-glitch::after { animation: contact-signal .58s steps(1, end) .17s reverse; }
+}
+@keyframes contact-signal {
+  0%, 100% { opacity: 0; }
+  16% { opacity: .8; clip-path: inset(14% 0 64%); transform: translateX(4px); }
+  32% { opacity: .56; clip-path: inset(56% 0 23%); transform: translateX(-6px); }
+  52% { opacity: 0; }
+  65% { opacity: .7; clip-path: inset(38% 0 43%); transform: translateX(3px); }
+  79% { opacity: .45; clip-path: inset(73% 0 13%); transform: translateX(-3px); }
+  91% { opacity: 0; }
+}
 .footer-profiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
 .footer-profiles a {
   display: grid; place-items: center; width: 48px; height: 48px;
-  border: 1px solid #444; border-radius: 50%; background: #101010; color: #f5f5f5;
+  border: 1px solid #666; border-radius: 50%; background: #101010; color: #fff;
   transition: background-color .22s, color .22s, border-color .22s;
 }
 .footer-profiles svg { width: 21px; height: 21px; }
