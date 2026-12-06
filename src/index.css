@@ -974,9 +974,15 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
 .collectible-card .project-footer .card-primary:hover { background: #f4e3cd; }
 #contacto { min-height: min(660px, 85svh); padding-block: 72px; }
 #contacto h2 { font-size: clamp(54px, 8.5vw, 112px); line-height: 1; margin-bottom: 28px; }
-.footer-profiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 8px; }
-.footer-profiles a { display: inline-flex; align-items: center; min-height: 44px; color: #c9c0b9; }
-.footer-profiles a:hover { color: #fff1dc; text-decoration: underline; text-underline-offset: .25em; }
+.footer-profiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+.footer-profiles a {
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border: 1px solid #444; border-radius: 50%; background: #101010; color: #f5f5f5;
+  transition: background-color .22s, color .22s, border-color .22s;
+}
+.footer-profiles svg { width: 21px; height: 21px; }
+.footer-profiles a:is(:hover, :focus-visible) { background: #f5f5f5; color: #101010; border-color: #f5f5f5; }
+.footer-profiles a:focus-visible { outline-color: #f5f5f5; }
 @media (max-width: 420px) {
   .projects-section .section-header h2 { font-size: clamp(32px, 10.5vw, 44px); }
 }

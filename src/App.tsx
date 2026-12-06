@@ -927,9 +927,23 @@ export default function App() {
           <a className="footer-mail" href={`mailto:${contactEmail}`}>{contactEmail}</a>
           <a className="footer-mail" href={`tel:${contactPhone}`}>+34 623 408 941</a>
           <div className="footer-profiles">
-            <a href={githubProfile} target="_blank" rel="noreferrer">GitHub</a>
-            <a href={linkedinProfile} target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href={instagramProfile} target="_blank" rel="noreferrer">Instagram</a>
+            <a href={githubProfile} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.03-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1.01 1.73 2.64 1.23 3.28.94.1-.73.39-1.23.71-1.51-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.15a10.75 10.75 0 0 1 5.63 0c2.14-1.45 3.08-1.15 3.08-1.15.62 1.55.23 2.7.12 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z" />
+              </svg>
+            </a>
+            <a href={linkedinProfile} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M5.2 3a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.4 8.7H7V21H3.4zM9.6 8.7h3.5v1.7h.05c.49-.92 1.69-1.96 3.47-1.96 3.72 0 4.4 2.45 4.4 5.63V21h-3.64v-6.15c0-1.47-.03-3.36-2.04-3.36-2.05 0-2.36 1.6-2.36 3.26V21H9.6z" />
+              </svg>
+            </a>
+            <a href={instagramProfile} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.4" cy="6.6" r="1.05" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
           </div>
         </address>
       </footer>
