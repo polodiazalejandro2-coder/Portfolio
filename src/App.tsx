@@ -817,16 +817,9 @@ export default function App() {
             ))}
           </div>
         </div>
-        <div className="project-links">
-          <a className="all-projects" href={githubProfile} target="_blank" rel="noreferrer">
-            Mi perfil en GitHub <ArrowUpRight />
-          </a>
-          <p className="project-credit">
-            Vía Láctea · <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noreferrer">ESO/S. Brunier</a>
-            {" · "}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-            {" · "}Encuadre y color adaptados
-          </p>
-        </div>
+        <a className="all-projects" href={githubProfile} target="_blank" rel="noreferrer">
+          Mi perfil en GitHub <ArrowUpRight />
+        </a>
       </section>
 
       <section className="skills-section" id="habilidades" tabIndex={-1} aria-labelledby="skills-title">
