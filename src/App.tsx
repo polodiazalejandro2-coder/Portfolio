@@ -701,6 +701,17 @@ export default function App() {
   const pageRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const transitionRef = useRef<HTMLElement>(null);
+  const projectTrackRef = useRef<HTMLDivElement>(null);
+  const [activeProject, setActiveProject] = useState(0);
+
+  const goToProject = (index: number) => {
+    const track = projectTrackRef.current;
+    const card = track?.children[index];
+    if (!track || !card) return;
+    const frame = track.getBoundingClientRect();
+    const box = card.getBoundingClientRect();
+    track.scrollTo({ left: track.scrollLeft + box.left + (box.width - frame.width) / 2 - frame.left });
+  };
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -837,34 +848,69 @@ export default function App() {
         </div>
       </article>
 
-      <section className="projects-section" id="proyectos" tabIndex={-1}>
+      <section className="projects-section" id="proyectos" tabIndex={-1} aria-labelledby="projects-title">
         <div className="section-header">
-          <div>
-            <h2>Proyectos <span>seleccionados</span></h2>
+          <h2 id="projects-title">Proyectos</h2>
+          <div className="project-controls" role="group" aria-label="Navegar por los proyectos">
+            <button type="button" aria-label="Proyecto anterior" aria-controls="project-track" aria-disabled={activeProject === 0} onClick={() => goToProject(activeProject - 1)}>←</button>
+            <span className="project-count" aria-live="polite" aria-atomic="true">
+              <span className="sr-only">Proyecto </span>{activeProject + 1} / {projects.length}
+            </span>
+            <button type="button" aria-label="Proyecto siguiente" aria-controls="project-track" aria-disabled={activeProject === projects.length - 1} onClick={() => goToProject(activeProject + 1)}>→</button>
           </div>
         </div>
-        <div className="project-grid">
-          {projects.map((project) => (
-            <article className={project.image ? "project-card featured-project" : "project-card"} key={project.title}>
-              <ProjectVisual image={project.image} />
-              <div className="project-info">
-                <div className="project-topline">
-                  <span>{project.type}</span>
-                </div>
-                <div className="project-heading">
-                  <h3>{project.title}</h3>
-                  <a className="project-result" href={project.resultUrl ?? project.repoUrl} target="_blank" rel="noreferrer">
-                    {project.resultUrl ? "Ver sitio" : "Ver código"} <ArrowUpRight size={15} />
-                  </a>
-                </div>
-                <p>{project.description}</p>
-                <ul className="project-tech" aria-label="Tecnologías">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-                <div className="project-footer">
-                  <button type="button" aria-label={`Ver detalles de ${project.title}`} onClick={() => {
-                    setSelectedProject(project);
-                    dialogRef.current?.showModal();
-                  }}>Ver ficha <ArrowUpRight size={15} /></button>
-                  {project.resultUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer">Ver código <ArrowUpRight size={15} /></a>}
+        <div
+          className="project-track"
+          id="project-track"
+          ref={projectTrackRef}
+          role="group"
+          aria-label="Carrusel de proyectos"
+          tabIndex={0}
+          onScroll={({ currentTarget: track }) => {
+            const frame = track.getBoundingClientRect();
+            const center = frame.left + frame.width / 2;
+            const index = Array.from(track.children).findIndex((card) => {
+              const box = card.getBoundingClientRect();
+              return center >= box.left && center <= box.right;
+            });
+            if (index >= 0) setActiveProject(index);
+          }}
+          onKeyDown={(event) => {
+            if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
+            const targets: Record<string, number> = {
+              ArrowLeft: activeProject - 1, ArrowRight: activeProject + 1, Home: 0, End: projects.length - 1,
+            };
+            const index = targets[event.key];
+            if (index === undefined) return;
+            event.preventDefault();
+            goToProject(index);
+          }}
+        >
+          {projects.map((project, index) => (
+            <article className="project-slide" key={project.title} data-active={index === activeProject}>
+              <div className="project-card collectible-card">
+                <div className="project-topline">{project.type}</div>
+                {project.image ? <ProjectVisual image={project.image} /> : (
+                  <div className={`card-art ${index === 1 ? "card-art--audio" : "card-art--crm"}`} aria-hidden="true">
+                    <div className="card-illustration"><i /><i /><i /><i /><i /></div>
+                  </div>
+                )}
+                <div className="project-info">
+                  <div className="project-heading">
+                    <h3>{project.title}</h3>
+                  </div>
+                  <p>{project.description}</p>
+                  <ul className="project-tech" aria-label="Tecnologías">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+                  <div className="project-footer">
+                    <a className="card-primary" href={project.resultUrl ?? project.repoUrl} target="_blank" rel="noreferrer">
+                      {project.resultUrl ? "Ver sitio" : "Ver código"}
+                    </a>
+                    <button type="button" aria-label={`Ver detalles de ${project.title}`} onClick={() => {
+                      setSelectedProject(project);
+                      dialogRef.current?.showModal();
+                    }}>Ver ficha</button>
+                    {project.resultUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer">Ver código</a>}
+                  </div>
                 </div>
               </div>
             </article>
@@ -890,7 +936,8 @@ export default function App() {
 
       <footer id="contacto" tabIndex={-1}>
         <div className="footer-orb" />
-        <h2>Contacto</h2>
+        <p className="eyebrow">Contacto</p>
+        <h2>Trae la idea.<br /><span>Yo enciendo el reactor.</span></h2>
         <address className="footer-contact">
           <a className="footer-mail" href={`mailto:${contactEmail}`}>{contactEmail}</a>
           <a className="footer-mail" href={`tel:${contactPhone}`}>+34 623 408 941</a>
