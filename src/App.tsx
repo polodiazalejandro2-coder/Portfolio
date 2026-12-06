@@ -15,7 +15,6 @@ const linkedinProfile = "https://www.linkedin.com/in/alejandro-polo-diaz-38a1273
 const instagramProfile = "https://www.instagram.com/alejandropold/";
 const contactEmail = "alejandropolodiaz41@gmail.com";
 const contactPhone = "+34623408941";
-const rallyCar = { title: "BMW M3 E30", image: "img/rally-car-bmw-m3.png", alt: "BMW M3 E30 de rally" };
 
 type Project = {
   title: string;
@@ -35,7 +34,7 @@ const projects: Project[] = [
     type: "Sitio web",
     repoUrl: `${githubProfile}/MCP_motorsport`,
     resultUrl: "https://polodiazalejandro2-coder.github.io/MCP_motorsport/",
-    image: { src: `/${rallyCar.image}`, alt: rallyCar.alt },
+    image: { src: "/img/rally-car-bmw-m3.png", alt: "BMW M3 E30 de rally" },
   },
   {
     title: "TV-Music",
@@ -637,49 +636,6 @@ function Ton618Shader() {
   );
 }
 
-function LaptopScreen() {
-  const project = projects[0];
-  const car = rallyCar;
-  return (
-    <div className="screen-stage" aria-label="Pantalla de desarrollo con código e información profesional">
-      <div className="screen-halo" />
-      <div className="laptop-model">
-        <div className="laptop-lid">
-          <div className="laptop-back" aria-hidden="true"><span>AP.</span></div>
-          <div className="screen-shell">
-            <div className="screen-camera" />
-            <div className="ide-workspace">
-              <div className="portfolio-demo" aria-label="Del HTML a la ficha de rally de MCP Motorsport">
-                <div className="ide-bar" aria-hidden="true">
-                  <div className="traffic-lights"><span /><span /><span /></div>
-                  <span className="ide-tab">rally.html</span>
-                </div>
-                <a className="rally-site-link" href={project.resultUrl} target="_blank" rel="noreferrer">
-                  {project.title}<ArrowUpRight size={14} />
-                </a>
-                <article className="preview-card car-card">
-                  <img className="preview-art" src={`/${car.image}`} alt={car.alt} loading="lazy" decoding="async" />
-                  <div className="preview-lines">
-                    <i className="preview-tag" aria-hidden="true">&lt;article class="car-card"&gt;</i>
-                    <i className="preview-tag" aria-hidden="true">{`  <img src="${car.image}"`}</i>
-                    <i className="preview-tag" aria-hidden="true">{`       alt="${car.alt}">`}</i>
-                    <h3 className="preview-name"><i aria-hidden="true">{"  <h3>"}</i>{car.title}<i aria-hidden="true">&lt;/h3&gt;</i></h3>
-                    <i className="preview-tag" aria-hidden="true">&lt;/article&gt;</i>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="laptop-base" aria-hidden="true">
-          <div className="laptop-keys">{Array.from({ length: 60 }, (_, key) => <span key={key} />)}</div>
-          <div className="laptop-trackpad" />
-        </div>
-        <div className="screen-lip" aria-hidden="true" />
-      </div>
-    </div>
-  );
-}
 
 function ProjectVisual({ image }: { image: Project["image"] }) {
   if (!image) return null;
@@ -696,17 +652,13 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<(typeof projects)[number]>(projects[0]);
   const pageRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const transitionRef = useRef<HTMLElement>(null);
   const projectSlots = [...projects, ...projects];
   const { stageRef, ringRef, frontSlot, advance } = useProjectRing(projectSlots.length);
   const activeProject = frontSlot % projects.length;
 
   useEffect(() => {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sections = [...navItems.map(([, id]) => id), "contacto"]
       .reverse().map((id) => document.getElementById(id));
-    const transition = transitionRef.current;
-    const preview = transition?.querySelector<HTMLElement>(".portfolio-demo");
     let frame = 0;
     const measure = () => {
       frame = 0;
@@ -715,21 +667,6 @@ export default function App() {
       setActiveSection(current?.id ?? "inicio");
       const distance = document.documentElement.scrollHeight - window.innerHeight;
       pageRef.current?.style.setProperty("--reading-progress", String(clamp(window.scrollY / Math.max(1, distance))));
-      if (!transition) return;
-      const travel = Math.max(1, transition.offsetHeight - window.innerHeight);
-      const top = transition.getBoundingClientRect().top;
-      const approach = clamp(1 - top / (window.innerHeight * .65));
-      const progress = clamp(-top / travel);
-      const opening = clamp(progress / .27);
-      const lidAngle = -88 + 23 * approach + 81 * (1 - (1 - opening) ** 3);
-      transition.style.setProperty("--lid-angle", `${lidAngle}deg`);
-      transition.style.setProperty("--screen-light", String(clamp((progress - .27) / .09)));
-      transition.style.setProperty("--profile-mix", String(clamp((progress - .59) / .15)));
-      if (preview) {
-        preview.toggleAttribute("data-finished", progress >= .74);
-        preview.inert = progress < .74;
-      }
-      transition.style.setProperty("--stage-progress", String(progress));
     };
     const requestMeasure = () => {
       if (!frame) frame = window.requestAnimationFrame(measure);
@@ -737,11 +674,9 @@ export default function App() {
     measure();
     window.addEventListener("scroll", requestMeasure, { passive: true });
     window.addEventListener("resize", requestMeasure);
-    motionPreference.addEventListener("change", requestMeasure);
     return () => {
       window.removeEventListener("scroll", requestMeasure);
       window.removeEventListener("resize", requestMeasure);
-      motionPreference.removeEventListener("change", requestMeasure);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
@@ -815,26 +750,6 @@ export default function App() {
         </div>
       </section>
 
-      <section className="transition-section" aria-labelledby="development-title" ref={transitionRef}>
-        <div className="transition-sticky">
-          <div className="transition-copy">
-            <h2 id="development-title">De la idea al código</h2>
-            <a className="transition-skip text-link" href="#lo-que-hago">Ir a «Lo que hago» <span aria-hidden="true">↓</span></a>
-          </div>
-          <LaptopScreen />
-          <div className="transition-progress" aria-hidden="true"><span /></div>
-        </div>
-      </section>
-
-      <article className="services-profile" id="lo-que-hago" tabIndex={-1} aria-labelledby="profile-title">
-        <h2 className="profile-kicker" id="profile-title">Lo que hago</h2>
-        <p className="profile-lead">Diseño y programo <span>interfaces web.</span></p>
-        <div className="profile-services">
-          <div><strong>Diseñar</strong><small>Antes de programar este portfolio, dibujé sus pantallas en Figma.</small></div>
-          <div><strong>Dar movimiento</strong><small>El cubo de Rubik gira por capas a medida que recorres la página.</small></div>
-          <div><strong>Preparar entornos</strong><small>En Flask-CRM colaboré en la configuración del entorno que usa el equipo.</small></div>
-        </div>
-      </article>
 
       <section className="projects-section" id="proyectos" tabIndex={-1} aria-labelledby="projects-title">
         <div className="section-header">
