@@ -886,32 +886,30 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
   display: grid; place-items: center; cursor: pointer; color: #f1ddba; font-size: 19px;
   background: #171316; transition: background .2s, color .2s, border-color .2s;
 }
-.project-controls button:hover:not([aria-disabled="true"]) { color: #15100b; background: #ecd4a8; border-color: #ecd4a8; }
-.project-controls button[aria-disabled="true"] { opacity: .48; cursor: default; }
+.project-controls button:hover { color: #15100b; background: #ecd4a8; border-color: #ecd4a8; }
 .project-count { font: 12px "DM Mono", monospace; color: #c9c1b8; white-space: nowrap; }
 .project-track {
-  --card-width: min(440px, 84vw);
-  position: relative; display: flex; gap: clamp(12px, 2.4vw, 34px);
-  overflow-x: auto; overscroll-behavior-x: contain;
-  padding: 18px calc((100% - var(--card-width)) / 2) 32px;
-  scroll-snap-type: x mandatory; scroll-behavior: smooth;
-  scrollbar-width: none;
+  --ring-radius: clamp(270px, 77vw, 550px);
+  display: grid; place-items: center; padding: 25px 0 42px;
+  perspective: 1500px; touch-action: pan-y pinch-zoom; overflow: clip;
 }
-.project-track[data-dragging] { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; }
+.project-track[data-dragging] { cursor: grabbing; }
 .project-track img { -webkit-user-drag: none; }
 @media (pointer: fine) {
   .project-track { cursor: grab; user-select: none; }
   .project-track button { cursor: pointer; }
 }
 .project-track:focus-visible { outline-offset: -5px; }
-.project-slide {
-  --card-angle: 67deg;
-  --card-inset: 0px;
-  --card-depth: -200px;
-  flex: 0 0 var(--card-width); min-width: 0; display: flex;
-  scroll-snap-align: center; position: relative;
+.project-ring {
+  display: grid; width: min(440px, 80vw);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--ring-radius))) rotateY(var(--ring-turn, 0deg));
 }
-.project-slide[data-active="true"] { z-index: 1; }
+.project-ring[data-settling] { transition: transform .64s cubic-bezier(.22, .82, .22, 1); }
+.project-slide {
+  grid-area: 1 / 1; min-width: 0; display: flex;
+  backface-visibility: hidden;
+}
 .collectible-card {
   --rim: #cb9551;
   position: relative; width: 100%; isolation: isolate;
@@ -919,12 +917,8 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
   background: linear-gradient(160deg, #302217 0%, #17141e 59%) padding-box,
     linear-gradient(140deg, #e9bd7a, #765537 38%, #42364b 69%, #b7896b) border-box;
   box-shadow: inset 0 0 0 4px #0e0a1180, 0 10px 24px #0007;
-  transform: perspective(1050px) translateX(calc(var(--card-turn, 0) * var(--card-inset)))
-    translateZ(calc(var(--card-distance, 0) * var(--card-depth)))
-    rotateY(calc(var(--card-turn, 0) * var(--card-angle)));
-  backface-visibility: hidden;
-  opacity: calc(1 - var(--card-distance, 0) * .46);
-  transition: box-shadow .35s;
+  opacity: .59;
+  transition: opacity .25s, box-shadow .35s;
 }
 .collectible-card::after {
   content: ""; position: absolute; z-index: -1; inset: 3px; border-radius: 15px; pointer-events: none;
@@ -942,7 +936,7 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
     linear-gradient(140deg, #a9dec9, #427b70 40%, #3b4149 68%, #76a593) border-box;
 }
 .project-slide[data-active="true"] .collectible-card,
-.project-slide:focus-within .collectible-card { box-shadow: inset 0 0 0 4px #0e0a1166, 0 13px 28px #0009; }
+.project-slide:focus-within .collectible-card { opacity: 1; box-shadow: inset 0 0 0 4px #0e0a1166, 0 13px 28px #0009; }
 .project-slide[data-active="true"] .collectible-card::after,
 .collectible-card:focus-within::after { opacity: 1; }
 .collectible-card:is(:hover, :focus-within) { border-color: transparent; }
@@ -985,11 +979,6 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
 @media (max-width: 420px) {
   .projects-section .section-header h2 { font-size: clamp(32px, 10.5vw, 44px); }
 }
-@media (max-width: 600px) {
-  .project-track { --card-width: 80vw; }
-  .project-slide { --card-angle: 48deg; --card-inset: max(-70px, -18vw); --card-depth: -120px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .project-track { scroll-behavior: auto; }
-  .collectible-card { transform: none; opacity: 1; }
+  .project-ring[data-settling], .collectible-card { transition: none; }
 }

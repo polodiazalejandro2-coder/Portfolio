@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createDiskGlare, ton618FragmentSource } from "./ton618Disk";
 import { createLensingTexture } from "./ton618Lensing";
+import { useProjectRing } from "./useProjectRing";
 
 const navItems = [
   ["Inicio", "inicio"],
@@ -701,47 +702,9 @@ export default function App() {
   const pageRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const transitionRef = useRef<HTMLElement>(null);
-  const projectTrackRef = useRef<HTMLDivElement>(null);
-  const [activeProject, setActiveProject] = useState(0);
-  const projectDrag = useRef<{ pointer: number; x: number; scroll: number; moved: boolean } | null>(null);
-
-  const updateProjectPerspective = (track: HTMLDivElement) => {
-    const center = track.scrollLeft + track.clientWidth / 2;
-    const slides = Array.from(track.querySelectorAll<HTMLElement>(".project-slide"));
-    let nearest = 0;
-    let minDistance = Infinity;
-    slides.forEach((slide, index) => {
-      const distance = slide.offsetLeft + slide.offsetWidth / 2 - center;
-      const turn = Math.max(-1, Math.min(1, distance / slide.offsetWidth));
-      slide.style.setProperty("--card-turn", String(turn));
-      slide.style.setProperty("--card-distance", String(Math.abs(turn)));
-      if (Math.abs(distance) < minDistance) {
-        nearest = index;
-        minDistance = Math.abs(distance);
-      }
-    });
-    setActiveProject(nearest);
-    return nearest;
-  };
-
-  useEffect(() => {
-    const track = projectTrackRef.current;
-    if (!track) return;
-    const update = () => updateProjectPerspective(track);
-    const observer = new ResizeObserver(update);
-    observer.observe(track);
-    update();
-    return () => observer.disconnect();
-  }, []);
-
-  const goToProject = (index: number) => {
-    const track = projectTrackRef.current;
-    const card = track?.children[index];
-    if (!track || !card) return;
-    const frame = track.getBoundingClientRect();
-    const box = card.getBoundingClientRect();
-    track.scrollTo({ left: track.scrollLeft + box.left + (box.width - frame.width) / 2 - frame.left });
-  };
+  const projectSlots = [...projects, ...projects];
+  const { stageRef, ringRef, frontSlot, advance } = useProjectRing(projectSlots.length);
+  const activeProject = frontSlot % projects.length;
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -882,90 +845,65 @@ export default function App() {
         <div className="section-header">
           <h2 id="projects-title">Proyectos</h2>
           <div className="project-controls" role="group" aria-label="Navegar por los proyectos">
-            <button type="button" aria-label="Proyecto anterior" aria-controls="project-track" aria-disabled={activeProject === 0} onClick={() => goToProject(activeProject - 1)}>←</button>
+            <button type="button" aria-label="Proyecto anterior" aria-controls="project-track" onClick={() => advance(-1)}>←</button>
             <span className="project-count" aria-live="polite" aria-atomic="true">
               <span className="sr-only">Proyecto </span>{activeProject + 1} / {projects.length}
             </span>
-            <button type="button" aria-label="Proyecto siguiente" aria-controls="project-track" aria-disabled={activeProject === projects.length - 1} onClick={() => goToProject(activeProject + 1)}>→</button>
+            <button type="button" aria-label="Proyecto siguiente" aria-controls="project-track" onClick={() => advance(1)}>→</button>
           </div>
         </div>
         <div
           className="project-track"
           id="project-track"
-          ref={projectTrackRef}
+          ref={stageRef}
           role="group"
           aria-label="Carrusel de proyectos"
           tabIndex={0}
-          onScroll={({ currentTarget }) => updateProjectPerspective(currentTarget)}
-          onPointerDown={(event) => {
-            if (event.pointerType !== "mouse" || event.button !== 0 ||
-                (event.target as Element).closest("a, button")) return;
-            projectDrag.current = { pointer: event.pointerId, x: event.clientX, scroll: event.currentTarget.scrollLeft, moved: false };
-          }}
-          onPointerMove={(event) => {
-            const drag = projectDrag.current;
-            if (!drag || drag.pointer !== event.pointerId || event.buttons !== 1) return;
-            const distance = event.clientX - drag.x;
-            if (!drag.moved && Math.abs(distance) < 6) return;
-            const track = event.currentTarget;
-            if (!drag.moved) {
-              drag.moved = true;
-              track.setPointerCapture(event.pointerId);
-              track.dataset.dragging = "true";
-            }
-            track.scrollLeft = drag.scroll - distance;
-          }}
-          onPointerUp={({ currentTarget: track }) => {
-            const drag = projectDrag.current;
-            projectDrag.current = null;
-            if (!drag?.moved) return;
-            delete track.dataset.dragging;
-            goToProject(updateProjectPerspective(track));
-          }}
-          onLostPointerCapture={({ currentTarget: track }) => {
-            projectDrag.current = null;
-            delete track.dataset.dragging;
-          }}
           onKeyDown={(event) => {
-            if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
-            const targets: Record<string, number> = {
-              ArrowLeft: activeProject - 1, ArrowRight: activeProject + 1, Home: 0, End: projects.length - 1,
-            };
-            const index = targets[event.key];
-            if (index === undefined) return;
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
             event.preventDefault();
-            goToProject(index);
+            if (event.target !== event.currentTarget) event.currentTarget.focus({ preventScroll: true });
+            advance(event.key === "ArrowRight" ? 1 : -1);
           }}
         >
-          {projects.map((project, index) => (
-            <article className="project-slide" key={project.title} data-active={index === activeProject}>
-              <div className="project-card collectible-card">
-                <div className="project-topline">{project.type}</div>
-                {project.image ? <ProjectVisual image={project.image} /> : (
-                  <div className={`card-art ${index === 1 ? "card-art--audio" : "card-art--crm"}`} aria-hidden="true">
-                    <div className="card-illustration"><i /><i /><i /><i /><i /></div>
-                  </div>
-                )}
-                <div className="project-info">
-                  <div className="project-heading">
-                    <h3>{project.title}</h3>
-                  </div>
-                  <p>{project.description}</p>
-                  <ul className="project-tech" aria-label="Tecnologías">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-                  <div className="project-footer">
-                    <a className="card-primary" href={project.resultUrl ?? project.repoUrl} target="_blank" rel="noreferrer">
-                      {project.resultUrl ? "Ver sitio" : "Ver código"}
-                    </a>
-                    <button type="button" aria-label={`Ver detalles de ${project.title}`} onClick={() => {
-                      setSelectedProject(project);
-                      dialogRef.current?.showModal();
-                    }}>Ver ficha</button>
-                    {project.resultUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer">Ver código</a>}
+          <div className="project-ring" ref={ringRef}>
+            {projectSlots.map((project, slot) => (
+              <article
+                className="project-slide"
+                key={slot}
+                data-active={slot === frontSlot}
+                inert={slot !== frontSlot}
+                style={{ transform: `rotateY(${slot * 360 / projectSlots.length}deg) translateZ(var(--ring-radius))` }}
+              >
+                <div className="project-card collectible-card">
+                  <div className="project-topline">{project.type}</div>
+                  {project.image ? <ProjectVisual image={project.image} /> : (
+                    <div className={`card-art ${slot % projects.length === 1 ? "card-art--audio" : "card-art--crm"}`} aria-hidden="true">
+                      <div className="card-illustration"><i /><i /><i /><i /><i /></div>
+                    </div>
+                  )}
+                  <div className="project-info">
+                    <div className="project-heading">
+                      <h3>{project.title}</h3>
+                    </div>
+                    <p>{project.description}</p>
+                    <ul className="project-tech" aria-label="Tecnologías">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+                    <div className="project-footer">
+                      <a className="card-primary" href={project.resultUrl ?? project.repoUrl} target="_blank" rel="noreferrer">
+                        {project.resultUrl ? "Ver sitio" : "Ver código"}
+                      </a>
+                      <button type="button" aria-label={`Ver detalles de ${project.title}`} onClick={() => {
+                        setSelectedProject(project);
+                        dialogRef.current?.showModal();
+                      }}>Ver ficha</button>
+                      {project.resultUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer">Ver código</a>}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
+          </div>
         </div>
         <a className="all-projects" href={githubProfile} target="_blank" rel="noreferrer">
           Mi perfil en GitHub <ArrowUpRight />
