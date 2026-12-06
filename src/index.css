@@ -880,14 +880,10 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
   flex-direction: row; align-items: center; gap: 14px;
   margin-inline: clamp(20px, 7vw, 110px);
 }
-.project-controls { display: flex; align-items: center; gap: clamp(6px, 1.4vw, 16px); }
-.project-controls button {
-  width: 44px; height: 44px; border: 1px solid #5b5148; border-radius: 50%;
-  display: grid; place-items: center; cursor: pointer; color: #f1ddba; font-size: 19px;
-  background: #171316; transition: background .2s, color .2s, border-color .2s;
+.projects-section .project-hint {
+  color: #b8b2bc; font: 12px/1.5 "DM Mono", monospace; text-align: right;
 }
-.project-controls button:hover { color: #15100b; background: #ecd4a8; border-color: #ecd4a8; }
-.project-count { font: 12px "DM Mono", monospace; color: #c9c1b8; white-space: nowrap; }
+.project-hint-mouse { display: none; }
 .project-track {
   --ring-radius: clamp(270px, 77vw, 550px);
   display: grid; place-items: center; padding: 25px 0 42px;
@@ -896,6 +892,8 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
 .project-track[data-dragging] { cursor: grabbing; }
 .project-track img { -webkit-user-drag: none; }
 @media (pointer: fine) {
+  .project-hint-mouse { display: inline; }
+  .project-hint-touch { display: none; }
   .project-track { cursor: grab; user-select: none; }
   .project-track button { cursor: pointer; }
 }
@@ -974,8 +972,11 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
 .collectible-card .project-footer :is(a, button) { min-height: 44px; }
 .collectible-card .project-footer .card-primary { padding-inline: 12px; color: #181019; background: var(--rim); }
 .collectible-card .project-footer .card-primary:hover { background: #f4e3cd; }
-#contacto h2 { font-size: clamp(39px, 7vw, 102px); max-width: 21ch; line-height: .96; }
-#contacto > .eyebrow { margin-bottom: 20px; color: #c6b7a5; }
+#contacto { min-height: min(660px, 85svh); padding-block: 72px; }
+#contacto h2 { font-size: clamp(54px, 8.5vw, 112px); line-height: 1; margin-bottom: 28px; }
+.footer-profiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 8px; }
+.footer-profiles a { display: inline-flex; align-items: center; min-height: 44px; color: #c9c0b9; }
+.footer-profiles a:hover { color: #fff1dc; text-decoration: underline; text-underline-offset: .25em; }
 @media (max-width: 420px) {
   .projects-section .section-header h2 { font-size: clamp(32px, 10.5vw, 44px); }
 }

@@ -11,6 +11,8 @@ const navItems = [
 ];
 
 const githubProfile = "https://github.com/polodiazalejandro2-coder";
+const linkedinProfile = "https://www.linkedin.com/in/alejandro-polo-diaz-38a1273a8/";
+const instagramProfile = "https://www.instagram.com/alejandropold/";
 const contactEmail = "alejandropolodiaz41@gmail.com";
 const contactPhone = "+34623408941";
 const rallyCar = { title: "BMW M3 E30", image: "img/rally-car-bmw-m3.png", alt: "BMW M3 E30 de rally" };
@@ -66,13 +68,6 @@ function ArrowUpRight({ size = 18 }: { size?: number }) {
   );
 }
 
-function GitHubIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M15 22v-3.9c.04-1-.35-1.97-1.1-2.65 3.6-.4 7.38-1.77 7.38-8A6.25 6.25 0 0 0 19.61 3a5.8 5.8 0 0 0-.16-4S18.13-1.42 15 1.2a15.4 15.4 0 0 0-8 0C3.87-1.42 2.55-1 2.55-1A5.8 5.8 0 0 0 2.39 3 6.25 6.25 0 0 0 .72 7.48c0 6.22 3.78 7.58 7.38 7.99A3.55 3.55 0 0 0 7 18.1V22M7 19c-3 .92-3-1.5-4.2-2" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 type Axis = "X" | "Y" | "Z";
 type QuarterTurn = { axis: Axis; layer: -1 | 1; direction: -1 | 1 };
@@ -844,20 +839,22 @@ export default function App() {
       <section className="projects-section" id="proyectos" tabIndex={-1} aria-labelledby="projects-title">
         <div className="section-header">
           <h2 id="projects-title">Proyectos</h2>
-          <div className="project-controls" role="group" aria-label="Navegar por los proyectos">
-            <button type="button" aria-label="Proyecto anterior" aria-controls="project-track" onClick={() => advance(-1)}>←</button>
-            <span className="project-count" aria-live="polite" aria-atomic="true">
-              <span className="sr-only">Proyecto </span>{activeProject + 1} / {projects.length}
-            </span>
-            <button type="button" aria-label="Proyecto siguiente" aria-controls="project-track" onClick={() => advance(1)}>→</button>
-          </div>
+          <p className="project-hint" id="project-hint">
+            <span className="project-hint-mouse">Arrastra con el ratón para girar</span>
+            <span className="project-hint-touch">Desliza para girar</span>
+            <span className="sr-only">. Con el teclado, usa las flechas izquierda y derecha.</span>
+          </p>
         </div>
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          Proyecto {activeProject + 1} de {projects.length}. {projects[activeProject].title}
+        </p>
         <div
           className="project-track"
           id="project-track"
           ref={stageRef}
           role="group"
           aria-label="Carrusel de proyectos"
+          aria-describedby="project-hint"
           tabIndex={0}
           onKeyDown={(event) => {
             if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -923,21 +920,18 @@ export default function App() {
         </ol>
       </section>
 
-      <footer id="contacto" tabIndex={-1}>
+      <footer id="contacto" tabIndex={-1} aria-labelledby="contact-title">
         <div className="footer-orb" />
-        <p className="eyebrow">Contacto</p>
-        <h2>Trae la idea.<br /><span>Yo enciendo el reactor.</span></h2>
+        <h2 id="contact-title">Hablemos</h2>
         <address className="footer-contact">
           <a className="footer-mail" href={`mailto:${contactEmail}`}>{contactEmail}</a>
           <a className="footer-mail" href={`tel:${contactPhone}`}>+34 623 408 941</a>
-        </address>
-        <div className="footer-bottom">
-          <span>© Alejandro Polo</span>
-          <div className="social-links">
-            <a href={githubProfile} target="_blank" rel="noreferrer" aria-label="Perfil de Alejandro Polo en GitHub"><GitHubIcon /></a>
+          <div className="footer-profiles">
+            <a href={githubProfile} target="_blank" rel="noreferrer">GitHub</a>
+            <a href={linkedinProfile} target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href={instagramProfile} target="_blank" rel="noreferrer">Instagram</a>
           </div>
-          <a className="back-to-top" href="#inicio">Volver arriba ↑</a>
-        </div>
+        </address>
       </footer>
       <dialog className="project-dialog" ref={dialogRef} aria-labelledby="project-title" onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
