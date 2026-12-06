@@ -1,0 +1,8 @@
+node_modules/
+dist/
+capturas/
+.sites-runtime/
+.sites-checkout*/
+.env
+.env.*
+!.env.example
