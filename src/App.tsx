@@ -9,60 +9,52 @@ const navItems = [
   ["Habilidades", "habilidades"],
 ];
 
+const githubProfile = "https://github.com/polodiazalejandro2-coder";
+const contactEmail = "alejandropolodiaz41@gmail.com";
+const contactPhone = "+34623408941";
+const rallyCar = { title: "BMW M3 E30", image: "img/rally-car-bmw-m3.png", alt: "BMW M3 E30 de rally" };
+
 type Project = {
-  number: string;
   title: string;
   description: string;
   tags: string[];
-  accent: string;
   type: string;
+  repoUrl: string;
   resultUrl?: string;
+  image?: { src: string; alt: string };
 };
 
 const projects: Project[] = [
   {
-    number: "00",
-    title: "Portfolio de Alejandro Polo",
-    description: "Portfolio interactivo con un cuásar en WebGL, un cubo de Rubik y un portátil animado.",
-    tags: ["React", "TypeScript", "WebGL"],
-    accent: "portfolio",
-    type: "Desarrollo frontend",
-    resultUrl: "#inicio",
+    title: "MCP Motorsport",
+    description: "Sitio de automovilismo con secciones de Fórmula 1 y rally, navegación adaptable y fichas de coches.",
+    tags: ["HTML", "CSS", "JavaScript"],
+    type: "Sitio web",
+    repoUrl: `${githubProfile}/MCP_motorsport`,
+    resultUrl: "https://polodiazalejandro2-coder.github.io/MCP_motorsport/",
+    image: { src: `/${rallyCar.image}`, alt: rallyCar.alt },
   },
   {
-    number: "01",
-    title: "Atlas Finance",
-    description:
-      "Dashboard financiero que convierte datos complejos en decisiones claras y rápidas.",
-    tags: ["React", "TypeScript", "D3.js"],
-    accent: "cyan",
-    type: "Producto digital",
+    title: "TV-Music",
+    description: "Reproductor web con lista de canciones y un televisor 3D que reacciona al audio.",
+    tags: ["JavaScript", "Three.js", "Howler.js"],
+    type: "Audio interactivo",
+    repoUrl: `${githubProfile}/TV-Music`,
   },
   {
-    number: "02",
-    title: "Nómada Studio",
-    description:
-      "Experiencia editorial para un estudio creativo, enfocada en dirección de arte y movimiento.",
-    tags: ["UI/UX", "Framer Motion", "Figma"],
-    accent: "violet",
-    type: "Diseño & desarrollo",
-  },
-  {
-    number: "03",
-    title: "Pulse AI",
-    description:
-      "Interfaz conversacional para explorar y visualizar insights de equipos en tiempo real.",
-    tags: ["Next.js", "AI", "Supabase"],
-    accent: "lime",
-    type: "Experimento",
+    title: "Flask-CRM",
+    description: "Aplicación de equipo para gestionar reservas e inventario en restaurantes. Colaboré en la interfaz y el entorno de desarrollo.",
+    tags: ["JavaScript", "Java", "Spring Boot", "MySQL"],
+    type: "Proyecto en equipo",
+    repoUrl: `${githubProfile}/Flask-CRM`,
   },
 ];
 
 const skills = [
-  ["01", "Frontend", "React, TypeScript, Next.js, Tailwind"],
-  ["02", "Diseño", "Figma, UI/UX, sistemas de diseño"],
-  ["03", "Movimiento", "CSS, Motion, prototipado interactivo"],
-  ["04", "Herramientas", "Git, Vite, Supabase, REST APIs"],
+  ["01", "Diseño de interfaces", "Figma para diseñar las pantallas antes de escribir el código."],
+  ["02", "Desarrollo web", "React, TypeScript y CSS para construir las secciones de este portfolio."],
+  ["03", "Gráficos", "WebGL para dibujar el disco de gas que ves en la portada."],
+  ["04", "Entornos", "Docker Compose para poner en marcha los servicios de Flask-CRM."],
 ];
 
 function ArrowUpRight({ size = 18 }: { size?: number }) {
@@ -77,15 +69,6 @@ function GitHubIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M15 22v-3.9c.04-1-.35-1.97-1.1-2.65 3.6-.4 7.38-1.77 7.38-8A6.25 6.25 0 0 0 19.61 3a5.8 5.8 0 0 0-.16-4S18.13-1.42 15 1.2a15.4 15.4 0 0 0-8 0C3.87-1.42 2.55-1 2.55-1A5.8 5.8 0 0 0 2.39 3 6.25 6.25 0 0 0 .72 7.48c0 6.22 3.78 7.58 7.38 7.99A3.55 3.55 0 0 0 7 18.1V22M7 19c-3 .92-3-1.5-4.2-2" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function LinkedInIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6ZM2 9h4v12H2z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke="currentColor" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -660,6 +643,7 @@ function Ton618Shader() {
 
 function LaptopScreen() {
   const project = projects[0];
+  const car = rallyCar;
   return (
     <div className="screen-stage" aria-label="Pantalla de desarrollo con código e información profesional">
       <div className="screen-halo" />
@@ -669,17 +653,21 @@ function LaptopScreen() {
           <div className="screen-shell">
             <div className="screen-camera" />
             <div className="ide-workspace">
-              <div className="portfolio-demo" aria-label="Del HTML a la tarjeta del proyecto destacado">
+              <div className="portfolio-demo" aria-label="Del HTML a la ficha de rally de MCP Motorsport">
                 <div className="ide-bar" aria-hidden="true">
                   <div className="traffic-lights"><span /><span /><span /></div>
-                  <span className="ide-tab">index.html</span>
+                  <span className="ide-tab">rally.html</span>
                 </div>
-                <article className="preview-card">
-                  <img className="preview-art" src="/portfolio-preview.webp" alt="" />
+                <a className="rally-site-link" href={project.resultUrl} target="_blank" rel="noreferrer">
+                  {project.title}<ArrowUpRight size={14} />
+                </a>
+                <article className="preview-card car-card">
+                  <img className="preview-art" src={`/${car.image}`} alt={car.alt} loading="lazy" decoding="async" />
                   <div className="preview-lines">
-                    <i className="preview-tag" aria-hidden="true">&lt;article&gt;</i>
-                    <h3 className="preview-name"><i aria-hidden="true">&lt;h3&gt;</i>{project.title}<i aria-hidden="true">&lt;/h3&gt;</i></h3>
-                    <div className="preview-action"><i aria-hidden="true">{`<a href="${project.resultUrl}">`}</i><a href={project.resultUrl}>Ver resultado</a><i aria-hidden="true">&lt;/a&gt;</i></div>
+                    <i className="preview-tag" aria-hidden="true">&lt;article class="car-card"&gt;</i>
+                    <i className="preview-tag" aria-hidden="true">{`  <img src="${car.image}"`}</i>
+                    <i className="preview-tag" aria-hidden="true">{`       alt="${car.alt}">`}</i>
+                    <h3 className="preview-name"><i aria-hidden="true">{"  <h3>"}</i>{car.title}<i aria-hidden="true">&lt;/h3&gt;</i></h3>
                     <i className="preview-tag" aria-hidden="true">&lt;/article&gt;</i>
                   </div>
                 </article>
@@ -697,27 +685,11 @@ function LaptopScreen() {
   );
 }
 
-function ProjectVisual({ accent, number }: { accent: string; number: string }) {
-  if (accent === "portfolio") return <img className="featured-preview" src="/portfolio-preview.webp" alt="Portada del portfolio de Alejandro Polo con TON 618" />;
+function ProjectVisual({ image }: { image: Project["image"] }) {
+  if (!image) return null;
   return (
-    <div className={`project-visual project-visual--${accent}`} aria-hidden="true">
-      <span className="visual-grid" />
-      {number === "01" && (
-        <div className="chart">
-          <i /><i /><i /><i /><i /><i />
-        </div>
-      )}
-      {number === "02" && (
-        <div className="editorial-mark">
-          <span>N</span><i>STUDIO / 24</i>
-        </div>
-      )}
-      {number === "03" && (
-        <div className="pulse-mark">
-          <i /><i /><i />
-        </div>
-      )}
-      <span className="visual-index">{number}</span>
+    <div className="project-visual project-visual--rally">
+      <img className="featured-preview" src={image.src} alt={image.alt} loading="lazy" decoding="async" />
     </div>
   );
 }
@@ -811,11 +783,11 @@ export default function App() {
       <section className="hero" id="inicio" tabIndex={-1}>
         <div className="hero-noise" />
         <div className="hero-copy" id="contenido" tabIndex={-1}>
-          <p className="eyebrow"><span /> Disponible para nuevos retos</p>
+          <p className="eyebrow">Portfolio personal</p>
           <h1>Alejandro Polo</h1>
-          <p className="hero-role">Desarrollador frontend<br />y diseñador digital <span>en formación.</span></p>
+          <p className="hero-role">Estudio informática.<br /><span>Desarrollo para la web.</span></p>
           <p className="hero-description">
-            Diseño ideas. Resuelvo lo complejo. Convierto problemas en experiencias claras, útiles y memorables.
+            Aquí reúno mis proyectos de automovilismo, música y gestión, junto con los experimentos visuales de este portfolio.
           </p>
           <div className="hero-actions">
             <a className="primary-button" href="#proyectos">
@@ -825,32 +797,21 @@ export default function App() {
           </div>
         </div>
         <div className="hero-object"><Ton618Shader /></div>
-        <div className="hero-meta">
-          <span>PORTFOLIO / 2025</span>
-          <span>SCROLL PARA EXPLORAR</span>
-        </div>
         <a className="scroll-cue" href="#sobre-mi" aria-label="Continuar a Sobre mí">
           <i />
         </a>
       </section>
 
-      <section className="story" id="sobre-mi" tabIndex={-1}>
+      <section className="story" id="sobre-mi" tabIndex={-1} aria-labelledby="sobre-mi-title">
         <div className="story-sticky">
           <div className="story-index">01 / SOBRE MÍ</div>
           <div className="story-cube"><RubiksCube /></div>
           <div className="story-copy">
-            <p className="eyebrow">PIEZA A PIEZA</p>
-            <h2>La complejidad no me asusta.<br /><span>Me invita a mirar mejor.</span></h2>
+            <h2 id="sobre-mi-title">Mi formación,<br /><span>en la práctica.</span></h2>
             <p>
-              Estudio desarrollo y diseño porque me fascina el punto donde la lógica
-              se encuentra con la creatividad. Desarmo cada reto, entiendo sus piezas
-              y construyo una solución que se siente inevitable.
+              En MCP Motorsport trabajé en una web de automovilismo. En Flask-CRM colaboré con mi equipo
+              en la interfaz y el entorno de desarrollo de una aplicación para restaurantes.
             </p>
-            <div className="stat-row">
-              <div><strong>2+</strong><span>Años creando</span></div>
-              <div><strong>12</strong><span>Proyectos lanzados</span></div>
-              <div><strong>∞</strong><span>Curiosidad</span></div>
-            </div>
           </div>
         </div>
       </section>
@@ -866,39 +827,35 @@ export default function App() {
         </div>
       </section>
 
-              <article className="services-profile" id="lo-que-hago" tabIndex={-1} aria-labelledby="profile-title">
-                <h3 className="profile-kicker" id="profile-title">Lo que hago</h3>
-                <p className="profile-lead">Convierto ideas en productos <span>digitales.</span></p>
-                <p className="profile-copy">
-                  Diseño y desarrollo interfaces donde cada decisión tiene una razón:
-                  claras para las personas, sólidas por dentro y memorables por fuera.
-                </p>
-                <div className="profile-services">
-                  <div><span>01</span><strong>Frontend Development</strong><small>React · TypeScript · Next.js</small></div>
-                  <div><span>02</span><strong>Product Design</strong><small>UI/UX · Prototipos · Sistemas</small></div>
-                  <div><span>03</span><strong>Creative Motion</strong><small>Interacción · Storytelling · 3D</small></div>
-                </div>
-                <div className="profile-status"><i /> Disponible para colaborar</div>
-              </article>
+      <article className="services-profile" id="lo-que-hago" tabIndex={-1} aria-labelledby="profile-title">
+        <h2 className="profile-kicker" id="profile-title">Lo que hago</h2>
+        <p className="profile-lead">Diseño y programo <span>interfaces web.</span></p>
+        <div className="profile-services">
+          <div><strong>Diseñar</strong><small>Antes de programar este portfolio, dibujé sus pantallas en Figma.</small></div>
+          <div><strong>Dar movimiento</strong><small>El cubo de Rubik gira por capas a medida que recorres la página.</small></div>
+          <div><strong>Preparar entornos</strong><small>En Flask-CRM colaboré en la configuración del entorno que usa el equipo.</small></div>
+        </div>
+      </article>
 
       <section className="projects-section" id="proyectos" tabIndex={-1}>
         <div className="section-header">
           <div>
             <h2>Proyectos <span>seleccionados</span></h2>
           </div>
-          <p>Una selección de productos digitales, interfaces y experimentos donde estrategia, diseño y código trabajan juntos.</p>
         </div>
         <div className="project-grid">
           {projects.map((project) => (
-            <article className={project.accent === "portfolio" ? "project-card featured-project" : "project-card"} key={project.title}>
-              <ProjectVisual accent={project.accent} number={project.number} />
+            <article className={project.image ? "project-card featured-project" : "project-card"} key={project.title}>
+              <ProjectVisual image={project.image} />
               <div className="project-info">
                 <div className="project-topline">
                   <span>{project.type}</span>
                 </div>
                 <div className="project-heading">
                   <h3>{project.title}</h3>
-                  {project.resultUrl && <a className="project-result" href={project.resultUrl}>Ver resultado <ArrowUpRight size={15} /></a>}
+                  <a className="project-result" href={project.resultUrl ?? project.repoUrl} target="_blank" rel="noreferrer">
+                    {project.resultUrl ? "Ver sitio" : "Ver código"} <ArrowUpRight size={15} />
+                  </a>
                 </div>
                 <p>{project.description}</p>
                 <ul className="project-tech" aria-label="Tecnologías">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
@@ -907,41 +864,41 @@ export default function App() {
                     setSelectedProject(project);
                     dialogRef.current?.showModal();
                   }}>Ver ficha <ArrowUpRight size={15} /></button>
-                  {!project.resultUrl && <span>Resultado sin enlace</span>}
+                  {project.resultUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer">Ver código <ArrowUpRight size={15} /></a>}
                 </div>
               </div>
             </article>
           ))}
         </div>
-        <a className="all-projects" href="https://github.com/" target="_blank" rel="noreferrer">
-          GitHub <ArrowUpRight />
+        <a className="all-projects" href={githubProfile} target="_blank" rel="noreferrer">
+          Mi perfil en GitHub <ArrowUpRight />
         </a>
       </section>
 
-      <section className="skills-section" id="habilidades" tabIndex={-1}>
+      <section className="skills-section" id="habilidades" tabIndex={-1} aria-labelledby="skills-title">
         <div className="skills-title">
-          <p className="eyebrow">03 / HERRAMIENTAS</p>
-          <h2>Lo que uso para<br /><span>hacer que suceda.</span></h2>
+          <h2 id="skills-title">Herramientas<br /><span>que utilizo.</span></h2>
         </div>
-        <div className="skills-list">
+        <ol className="skills-list">
           {skills.map(([number, title, detail]) => (
-            <div className="skill-row" key={title}>
-              <span>{number}</span><h3>{title}</h3><p>{detail}</p><ArrowUpRight />
-            </div>
+            <li className="skill-row" key={title}>
+              <span aria-hidden="true">{number}</span><h3>{title}</h3><p>{detail}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       <footer id="contacto" tabIndex={-1}>
         <div className="footer-orb" />
-        <p className="eyebrow">¿TIENES UNA IDEA?</p>
-        <h2>Hagamos algo<br /><span>increíble.</span></h2>
-        <a className="footer-mail" href="mailto:hola@alejandropolo.dev">hola@alejandropolo.dev <ArrowUpRight size={28} /></a>
+        <h2>Contacto</h2>
+        <address className="footer-contact">
+          <a className="footer-mail" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+          <a className="footer-mail" href={`tel:${contactPhone}`}>+34 623 408 941</a>
+        </address>
         <div className="footer-bottom">
-          <span>© 2025 Alejandro Polo — Diseñado y desarrollado con intención.</span>
+          <span>© Alejandro Polo</span>
           <div className="social-links">
-            <a href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /></a>
-            <a href="https://linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+            <a href={githubProfile} target="_blank" rel="noreferrer" aria-label="Perfil de Alejandro Polo en GitHub"><GitHubIcon /></a>
           </div>
           <a className="back-to-top" href="#inicio">Volver arriba ↑</a>
         </div>
@@ -950,16 +907,17 @@ export default function App() {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}>
         <div className="dialog-content">
-          <ProjectVisual accent={selectedProject.accent} number={selectedProject.number} />
+          <ProjectVisual image={selectedProject.image} />
           <form method="dialog"><button className="dialog-close" aria-label="Cerrar detalles" autoFocus>×</button></form>
           <div className="dialog-copy">
             <p className="eyebrow">{selectedProject.type}</p>
             <h2 id="project-title">{selectedProject.title}</h2>
             <p>{selectedProject.description}</p>
             <ul aria-label="Tecnologías">{selectedProject.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-            <p className="dialog-result">{selectedProject.resultUrl
-              ? <a href={selectedProject.resultUrl}>Ver resultado ↗</a>
-              : "Resultado sin enlace"}</p>
+            <div className="dialog-result">
+              {selectedProject.resultUrl && <a href={selectedProject.resultUrl} target="_blank" rel="noreferrer">Ver sitio</a>}
+              <a href={selectedProject.repoUrl} target="_blank" rel="noreferrer">Ver código</a>
+            </div>
           </div>
         </div>
       </dialog>
