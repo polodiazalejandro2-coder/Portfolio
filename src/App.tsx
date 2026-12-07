@@ -1,7 +1,10 @@
+/// <reference types="vite/client" />
+
 import { useEffect, useRef, useState } from "react";
 import { createDiskGlare, ton618FragmentSource } from "./ton618Disk";
 import { createLensingTexture } from "./ton618Lensing";
 import { useProjectRing } from "./useProjectRing";
+import { useBadgeMotion } from "./useBadgeMotion";
 
 const navItems = [
   ["Inicio", "inicio"],
@@ -16,6 +19,8 @@ const instagramProfile = "https://www.instagram.com/alejandropold/";
 const contactEmail = "alejandropolodiaz41@gmail.com";
 const contactPhone = "+34623408941";
 
+type ProjectImage = { src: string; alt: string };
+
 type Project = {
   title: string;
   description: string;
@@ -23,32 +28,43 @@ type Project = {
   type: string;
   repoUrl: string;
   resultUrl?: string;
-  image?: { src: string; alt: string };
+  image: ProjectImage;
 };
 
 const projects: Project[] = [
   {
     title: "MCP Motorsport",
-    description: "Sitio de automovilismo con secciones de Fórmula 1 y rally, navegación adaptable y fichas de coches.",
+    description: "Web responsive sobre Fórmula 1 y rally, con secciones de pilotos, coches y contacto.",
     tags: ["HTML", "CSS", "JavaScript"],
     type: "Sitio web",
     repoUrl: `${githubProfile}/MCP_motorsport`,
     resultUrl: "https://polodiazalejandro2-coder.github.io/MCP_motorsport/",
-    image: { src: "/img/rally-car-bmw-m3.png", alt: "BMW M3 E30 de rally" },
+    image: {
+      src: "/img/mcp-motorsport-pilotos-tarjeta.webp",
+      alt: "Sección Pilotos de MCP Motorsport con retratos de Senna, Lauda y Schumacher",
+    },
   },
   {
-    title: "TV-Music",
-    description: "Reproductor web con lista de canciones y un televisor 3D que reacciona al audio.",
+    title: "TV Howler",
+    description: "Reproductor web con un televisor retro en 3D que reacciona al audio.",
     tags: ["JavaScript", "Three.js", "Howler.js"],
     type: "Audio interactivo",
     repoUrl: `${githubProfile}/TV-Music`,
+    image: {
+      src: "/img/tv-howler-televisor-retro-tarjeta.webp",
+      alt: "Televisor retro en 3D de TV Howler, con la portada de la canción en pantalla",
+    },
   },
   {
     title: "Flask-CRM",
-    description: "Aplicación de equipo para gestionar reservas e inventario en restaurantes. Colaboré en la interfaz y el entorno de desarrollo.",
+    description: "Aplicación de gestión para restaurantes desarrollada en equipo. Gestioné las ramas del repositorio con Git y realicé pruebas de funcionamiento.",
     tags: ["JavaScript", "Java", "Spring Boot", "MySQL"],
     type: "Proyecto en equipo",
     repoUrl: `${githubProfile}/Flask-CRM`,
+    image: {
+      src: "/img/flask-crm-repositorio-equipo-tarjeta.webp",
+      alt: "Página principal del repositorio del equipo Flask-CRM en GitHub con el selector de ramas",
+    },
   },
 ];
 
@@ -68,129 +84,40 @@ function ArrowUpRight({ size = 18 }: { size?: number }) {
 }
 
 
-type Axis = "X" | "Y" | "Z";
-type QuarterTurn = { axis: Axis; layer: -1 | 1; direction: -1 | 1 };
-type Position = Record<Axis, number>;
+const badgePortrait = Object.values(import.meta.glob<string>("./assets/alejandro-polo.{jpg,jpeg,png,webp}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}))[0];
 
-const solvedCubies = [-1, 0, 1].flatMap((Y) =>
-  [-1, 0, 1].flatMap((X) =>
-    [-1, 0, 1].map((Z) => ({ X, Y, Z })),
-  ),
-);
-const scramble: QuarterTurn[] = [
-  { axis: "X", layer: 1, direction: 1 },
-  { axis: "Y", layer: -1, direction: -1 },
-  { axis: "Z", layer: 1, direction: 1 },
-  { axis: "X", layer: -1, direction: -1 },
-  { axis: "Y", layer: -1, direction: 1 },
-];
-const cubeStates = scramble.reduce((states, { axis, layer, direction }) => {
-  const previous = states[states.length - 1];
-  states.push(previous.map(({ position, orientation }) => {
-    if (position[axis] !== layer) return { position, orientation };
-    const { X, Y, Z } = position;
-    const rotated: Record<Axis, Position> = {
-      X: { X, Y: -Z * direction, Z: Y * direction },
-      Y: { X: Z * direction, Y, Z: -X * direction },
-      Z: { X: -Y * direction, Y: X * direction, Z },
-    };
-    return {
-      position: rotated[axis],
-      orientation: `rotate${axis}(${direction * 90}deg) ${orientation}`,
-    };
-  }));
-  return states;
-}, [solvedCubies.map((position) => ({ position, orientation: "" }))]);
-
-function poseCube(cubies: NodeListOf<HTMLElement>, progress: number) {
-  const sequence = progress * scramble.length;
-  const remaining = scramble.length - Math.floor(sequence);
-  const fraction = sequence % 1;
-  const eased = 1 - (1 - fraction) ** 2 * (1 + 1.45 * fraction);
-  const turn = scramble[remaining - 1];
-  cubeStates[remaining].forEach(({ position, orientation }, index) => {
-    const { X, Y, Z } = position;
-    const rotation = turn && position[turn.axis] === turn.layer
-      ? `rotate${turn.axis}(${-turn.direction * eased * 90}deg) `
-      : "";
-    cubies[index].style.transform = `${rotation}translate3d(${X * 55}px,${Y * 55}px,${Z * 55}px) ${orientation}`;
-  });
-}
-
-function RubiksCube() {
-  const cubeRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const cube = cubeRef.current;
-    const story = cube?.closest<HTMLElement>(".story");
-    const panel = cube?.closest<HTMLElement>(".story-sticky");
-    if (!cube || !story || !panel) return;
-    const cubies = cube.querySelectorAll<HTMLElement>(".cubie");
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const initialHold = 520;
-    const rhythm = [
-      { turn: 380, pause: 165 }, { turn: 355, pause: 140 },
-      { turn: 310, pause: 105 }, { turn: 320, pause: 235 },
-      { turn: 390, pause: 150 },
-    ];
-    const duration = rhythm.reduce((total, step) => total + step.turn + step.pause, initialHold);
-    let frame = 0;
-    let lastProgress = -1;
-    const update = () => {
-      frame = 0;
-      const travel = Math.max(1, story.offsetHeight - panel.offsetHeight);
-      const progress = preference.matches ? 1 : Math.max(0, Math.min(1, -story.getBoundingClientRect().top / travel));
-      if (progress === lastProgress) return;
-      lastProgress = progress;
-      let time = Math.max(0, progress * duration - initialHold);
-      let completed = 0;
-      for (const { turn, pause } of rhythm) {
-        completed += Math.min(1, time / turn);
-        time -= turn + pause;
-        if (time <= 0) break;
-      }
-      poseCube(cubies, completed / scramble.length);
-    };
-    const requestUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    const observer = new ResizeObserver(requestUpdate);
-    observer.observe(story);
-    observer.observe(panel);
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    preference.addEventListener("change", requestUpdate);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("scroll", requestUpdate);
-      preference.removeEventListener("change", requestUpdate);
-    };
-  }, []);
+function DeveloperBadge() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const holderRef = useRef<HTMLDivElement>(null);
+  const cordRef = useRef<SVGGElement>(null);
+  useBadgeMotion(stageRef, holderRef, cordRef);
 
   return (
-    <div className="cube-scene">
-      <div className="cube-wrap cube-wrap--assembling" role="img" aria-label="Cubo de Rubik 3 por 3 que se resuelve con giros de caras">
-        <div className="cube-aura" />
-        <div className="cube-shadow" />
-        <div className="cube" ref={cubeRef}>
-          {solvedCubies.map(({ X, Y, Z }) => (
-            <div
-              className="cubie"
-              style={{ transform: `translate3d(${X * 55}px,${Y * 55}px,${Z * 55}px)` }}
-              key={`${X}-${Y}-${Z}`}
-            >
-              <span className={`cubie-face cubie-front ${Z === 1 ? "sticker-cyan" : ""}`} />
-              <span className={`cubie-face cubie-back ${Z === -1 ? "sticker-blue" : ""}`} />
-              <span className={`cubie-face cubie-right ${X === 1 ? "sticker-violet" : ""}`} />
-              <span className={`cubie-face cubie-left ${X === -1 ? "sticker-orange" : ""}`} />
-              <span className={`cubie-face cubie-top ${Y === -1 ? "sticker-lime" : ""}`} />
-              <span className={`cubie-face cubie-bottom ${Y === 1 ? "sticker-red" : ""}`} />
-            </div>
-          ))}
+    <div className="badge-stage" ref={stageRef}>
+      <svg className="badge-lanyard" aria-hidden="true">
+        <defs>
+          <pattern id="strap-weave" width="6" height="4" patternUnits="userSpaceOnUse">
+            <path d="m-2 0 3 2 3-2 3 2 M-2 4l3-2 3 2 3-2" fill="none" stroke="#48464a" strokeWidth=".8" />
+          </pattern>
+        </defs>
+        <g ref={cordRef} opacity="0" fill="none" strokeLinecap="butt" strokeLinejoin="round">
+          <path stroke="#454246" strokeWidth="25" />
+          <path stroke="#171719" strokeWidth="23" />
+          <path stroke="url(#strap-weave)" strokeWidth="21" />
+        </g>
+      </svg>
+      <div className="badge-holder" ref={holderRef}>
+        <span className="badge-clasp" aria-hidden="true" />
+        <div className="badge-face">
+          <img className="badge-art" src={badgePortrait ?? "/ton-618.webp"}
+            alt={badgePortrait ? "Retrato de Alejandro Polo" : "TON 618 en la acreditación de Alejandro Polo"} draggable={false} />
+          <span className="badge-sheen" aria-hidden="true" />
+          <span className="badge-handle">@alejandropold</span>
         </div>
-        <span className="cube-orbit cube-orbit--one" />
-        <span className="cube-orbit cube-orbit--two" />
       </div>
     </div>
   );
@@ -637,10 +564,9 @@ function Ton618Shader() {
 }
 
 
-function ProjectVisual({ image }: { image: Project["image"] }) {
-  if (!image) return null;
+function ProjectVisual({ image }: { image: ProjectImage }) {
   return (
-    <div className="project-visual project-visual--rally">
+    <div className="project-visual">
       <img className="featured-preview" src={image.src} alt={image.alt} loading="lazy" decoding="async" />
     </div>
   );
@@ -649,13 +575,16 @@ function ProjectVisual({ image }: { image: Project["image"] }) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
-  const [selectedProject, setSelectedProject] = useState<(typeof projects)[number]>(projects[0]);
   const pageRef = useRef<HTMLElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const contactTitleRef = useRef<HTMLHeadingElement>(null);
   const projectSlots = [...projects, ...projects];
   const { stageRef, ringRef, frontSlot, advance } = useProjectRing(projectSlots.length);
   const activeProject = frontSlot % projects.length;
+
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    target?.scrollIntoView({ behavior: "instant" });
+  }, []);
 
   useEffect(() => {
     const title = contactTitleRef.current;
@@ -748,9 +677,9 @@ export default function App() {
       </section>
 
       <section className="story" id="sobre-mi" tabIndex={-1} aria-labelledby="sobre-mi-title">
-        <div className="story-sticky">
+        <div className="story-layout">
           <div className="story-index">01 / SOBRE MÍ</div>
-          <div className="story-cube"><RubiksCube /></div>
+          <DeveloperBadge />
           <div className="story-copy">
             <h2 id="sobre-mi-title">Mi formación,<br /><span>en la práctica.</span></h2>
             <p>
@@ -800,27 +729,17 @@ export default function App() {
                 style={{ transform: `rotateY(${slot * 360 / projectSlots.length}deg) translateZ(var(--ring-radius))` }}
               >
                 <div className="project-card collectible-card">
-                  <div className="project-topline">{project.type}</div>
-                  {project.image ? <ProjectVisual image={project.image} /> : (
-                    <div className={`card-art ${slot % projects.length === 1 ? "card-art--audio" : "card-art--crm"}`} aria-hidden="true">
-                      <div className="card-illustration"><i /><i /><i /><i /><i /></div>
-                    </div>
-                  )}
+                  <ProjectVisual image={project.image} />
                   <div className="project-info">
                     <div className="project-heading">
+                      <p className="project-topline">{project.type}</p>
                       <h3>{project.title}</h3>
                     </div>
                     <p>{project.description}</p>
                     <ul className="project-tech" aria-label="Tecnologías">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
                     <div className="project-footer">
-                      <a className="card-primary" href={project.resultUrl ?? project.repoUrl} target="_blank" rel="noreferrer">
-                        {project.resultUrl ? "Ver sitio" : "Ver código"}
-                      </a>
-                      <button type="button" aria-label={`Ver detalles de ${project.title}`} onClick={() => {
-                        setSelectedProject(project);
-                        dialogRef.current?.showModal();
-                      }}>Ver ficha</button>
-                      {project.resultUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer">Ver código</a>}
+                      {project.resultUrl && <a className="card-primary" href={project.resultUrl} target="_blank" rel="noreferrer">Ver sitio</a>}
+                      <a className={project.resultUrl ? undefined : "card-primary"} href={project.repoUrl} target="_blank" rel="noreferrer">Ver código</a>
                     </div>
                   </div>
                 </div>
@@ -875,24 +794,6 @@ export default function App() {
           </div>
         </address>
       </footer>
-      <dialog className="project-dialog" ref={dialogRef} aria-labelledby="project-title" onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
-      }}>
-        <div className="dialog-content">
-          <ProjectVisual image={selectedProject.image} />
-          <form method="dialog"><button className="dialog-close" aria-label="Cerrar detalles" autoFocus>×</button></form>
-          <div className="dialog-copy">
-            <p className="eyebrow">{selectedProject.type}</p>
-            <h2 id="project-title">{selectedProject.title}</h2>
-            <p>{selectedProject.description}</p>
-            <ul aria-label="Tecnologías">{selectedProject.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-            <div className="dialog-result">
-              {selectedProject.resultUrl && <a href={selectedProject.resultUrl} target="_blank" rel="noreferrer">Ver sitio</a>}
-              <a href={selectedProject.repoUrl} target="_blank" rel="noreferrer">Ver código</a>
-            </div>
-          </div>
-        </div>
-      </dialog>
     </main>
   );
 }

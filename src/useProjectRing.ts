@@ -69,6 +69,8 @@ export function useProjectRing(slotCount: number) {
     };
     const finishDrag = (event: PointerEvent) => {
       if (!drag || drag.id !== event.pointerId) return;
+      // Touch starts with implicit capture on the child before the stage takes over.
+      if (event.type === "lostpointercapture" && event.target !== stage) return;
       const finished = drag;
       drag = null;
       stage.removeAttribute("data-dragging");
