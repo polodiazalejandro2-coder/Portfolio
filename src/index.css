@@ -146,21 +146,23 @@ h1 span, h2 span { color: #596070; }
 .scroll-cue i { position: absolute; top: 7px; left: 50%; width: 2px; height: 6px; background: var(--accent); animation: scrollCue 1.6s infinite; }
 @keyframes scrollCue { 0% { opacity: 0; transform: translate(-50%,0); } 50% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,10px); } }
 
-.story { background: var(--ink); border-top: 1px solid var(--line); }
+.story {
+  background: radial-gradient(ellipse 32% 43% at 29% 56%, #bd643125, transparent 100%), var(--ink);
+  border-top: 1px solid var(--line);
+}
 .story-layout {
   position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   align-items: center; gap: 24px clamp(36px, 7vw, 110px);
-  max-width: 1440px; margin-inline: auto; padding: 108px clamp(24px, 8vw, 130px) 96px;
+  max-width: 1540px; margin-inline: auto; padding: clamp(100px, 14vh, 156px) clamp(24px, 6vw, 110px) clamp(112px, 16vh, 176px);
 }
 .story-index { margin-bottom: 16px; font: 10px "DM Mono", monospace; letter-spacing: .14em; }
 .story-copy { max-width: 620px; justify-self: end; }
 .badge-stage {
   position: relative; display: grid; justify-items: center; min-width: 0; padding-top: 92px;
-  background: radial-gradient(ellipse at 50% 64%, #bd64311f, transparent 70%);
 }
 .badge-lanyard { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .badge-holder {
-  position: relative; display: flow-root; width: min(100%, 252px); transform-origin: 50% -15px;
+  position: relative; display: flow-root; width: min(100%, clamp(252px, 21vw, 300px)); transform-origin: 50% -15px;
 }
 .badge-holder[data-draggable] { cursor: grab; user-select: none; }
 .badge-holder[data-grabbed] { cursor: grabbing; }
@@ -213,7 +215,8 @@ h1 span, h2 span { color: #596070; }
   text-shadow: 0 1px 3px #000, 0 0 6px #000;
 }
 @media (max-width: 900px) {
-  .story-layout { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-block: 88px 56px; }
+  .story { background: radial-gradient(ellipse 49% 33% at 50% 40%, #bd643125, transparent 100%), var(--ink); }
+  .story-layout { grid-template-columns: minmax(0, 1fr); gap: 38px; padding-block: 88px 72px; }
   .story-copy { justify-self: center; text-align: center; }
   .badge-stage { padding-top: 64px; }
   .badge-holder { width: min(100%, 210px); }

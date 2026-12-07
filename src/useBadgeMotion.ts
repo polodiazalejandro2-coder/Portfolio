@@ -47,7 +47,7 @@ export function useBadgeMotion(
     // Planar adaptation of React Bits Lanyard's four joints and tension-only constraints.
     const joints = Array.from({ length: 5 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }));
     const controls = joints.map(() => new Vector3());
-    const curve = new CatmullRomCurve3(controls, false, "centripetal");
+    const curve = new CatmullRomCurve3(controls, false, "chordal");
     const sample = new Vector3();
     let cordTime = performance.now();
 
@@ -57,6 +57,7 @@ export function useBadgeMotion(
         joint.x = position.x * t + fold * Math.sin(Math.PI * t);
         joint.y = position.y * t;
         joint.vx = joint.vy = 0;
+        controls[i].set(joint.x, joint.y, 0);
       });
       cordTime = performance.now();
     }
@@ -103,10 +104,16 @@ export function useBadgeMotion(
           }
         }
       }
-      joints.forEach(({ x, y }, i) => controls[i].set(x, y, 0));
+      // Smooth the intermediate joints while pinning both visible ends precisely.
+      joints.forEach(({ x, y }, i) => {
+        sample.set(x, y, 0);
+        const distance = Math.min(1, controls[i].distanceTo(sample) / (length / 4));
+        const blend = i === 0 || i === 4 ? 1 : 1 - Math.exp(-elapsed * (10 + 40 * distance));
+        controls[i].lerp(sample, blend);
+      });
       let path = `M ${centerX} ${anchorY}`;
-      for (let i = 1; i < 24; i++) {
-        curve.getPoint(i / 24, sample);
+      for (let i = 1; i < 32; i++) {
+        curve.getPoint(i / 32, sample);
         path += ` L ${(centerX + sample.x).toFixed(2)} ${(anchorY + sample.y).toFixed(2)}`;
       }
       path += ` L ${centerX + position.x} ${endY}`;
