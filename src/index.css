@@ -152,7 +152,7 @@ h1 span, h2 span { color: #596070; }
   align-items: center; gap: 24px clamp(36px, 7vw, 110px);
   max-width: 1440px; margin-inline: auto; padding: 108px clamp(24px, 8vw, 130px) 96px;
 }
-.story-index { grid-column: 1 / -1; font: 10px "DM Mono", monospace; letter-spacing: .14em; }
+.story-index { margin-bottom: 16px; font: 10px "DM Mono", monospace; letter-spacing: .14em; }
 .story-copy { max-width: 620px; justify-self: end; }
 .badge-stage {
   position: relative; display: grid; justify-items: center; min-width: 0; padding-top: 92px;
@@ -562,6 +562,9 @@ footer h2 { font-size: clamp(67px, 10vw, 150px); line-height: .8; letter-spacing
 }
 .project-slide:nth-child(3n + 2) .collectible-card { --rim: #ffae99; }
 .project-slide:nth-child(3n) .collectible-card { --rim: #ecc488; }
+@media (min-width: 901px) {
+  .project-slide[data-active="false"] .collectible-card { opacity: .73; }
+}
 .project-slide[data-active="true"] .collectible-card,
 .project-slide:focus-within .collectible-card {
   opacity: 1;

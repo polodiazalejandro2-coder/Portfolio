@@ -678,9 +678,9 @@ export default function App() {
 
       <section className="story" id="sobre-mi" tabIndex={-1} aria-labelledby="sobre-mi-title">
         <div className="story-layout">
-          <div className="story-index">01 / SOBRE MÍ</div>
           <DeveloperBadge />
           <div className="story-copy">
+            <div className="story-index">01 / SOBRE MÍ</div>
             <h2 id="sobre-mi-title">Mi formación,<br /><span>en la práctica.</span></h2>
             <p>
               En MCP Motorsport trabajé en una web de automovilismo. En Flask-CRM colaboré con mi equipo
