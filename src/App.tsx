@@ -40,7 +40,7 @@ const projects: Project[] = [
     repoUrl: `${githubProfile}/MCP_motorsport`,
     resultUrl: "https://polodiazalejandro2-coder.github.io/MCP_motorsport/",
     image: {
-      src: "/img/mcp-motorsport-pilotos-tarjeta.webp",
+      src: `${import.meta.env.BASE_URL}img/mcp-motorsport-pilotos-tarjeta.webp`,
       alt: "Sección Pilotos de MCP Motorsport con retratos de Senna, Lauda y Schumacher",
     },
   },
@@ -51,7 +51,7 @@ const projects: Project[] = [
     type: "Audio interactivo",
     repoUrl: `${githubProfile}/TV-Music`,
     image: {
-      src: "/img/tv-howler-televisor-retro-tarjeta.webp",
+      src: `${import.meta.env.BASE_URL}img/tv-howler-televisor-retro-tarjeta.webp`,
       alt: "Televisor retro en 3D de TV Howler, con la portada de la canción en pantalla",
     },
   },
@@ -62,7 +62,7 @@ const projects: Project[] = [
     type: "Proyecto en equipo",
     repoUrl: `${githubProfile}/Flask-CRM`,
     image: {
-      src: "/img/flask-crm-repositorio-equipo-tarjeta.webp",
+      src: `${import.meta.env.BASE_URL}img/flask-crm-repositorio-equipo-tarjeta.webp`,
       alt: "Página principal del repositorio del equipo Flask-CRM en GitHub con el selector de ramas",
     },
   },
@@ -113,7 +113,7 @@ function DeveloperBadge() {
       <div className="badge-holder" ref={holderRef}>
         <span className="badge-clasp" aria-hidden="true" />
         <div className="badge-face">
-          <img className="badge-art" src={badgePortrait ?? "/ton-618.webp"}
+          <img className="badge-art" src={badgePortrait ?? `${import.meta.env.BASE_URL}ton-618.webp`}
             alt={badgePortrait ? "Retrato de Alejandro Polo" : "TON 618 en la acreditación de Alejandro Polo"} draggable={false} />
           <span className="badge-sheen" aria-hidden="true" />
           <span className="badge-handle">@alejandropold</span>
@@ -551,7 +551,7 @@ function Ton618Shader() {
       aria-label="TON 618, con un disco de gas inclinado cuya luz se curva alrededor de la sombra central"
     >
       {unavailable ? (
-        <img className="ton-shader-canvas" src="/ton-618.webp" alt="" />
+        <img className="ton-shader-canvas" src={`${import.meta.env.BASE_URL}ton-618.webp`} alt="" />
       ) : (
         <canvas ref={shaderCanvasRef} className="ton-shader-canvas" aria-hidden="true" />
       )}
